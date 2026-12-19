@@ -73,5 +73,10 @@
     public static int i(...);
 }
 
+# Lyricon (词幕) provider bridge: keep its model/serialization classes under R8.
+-keep class io.github.proify.lyricon.** { *; }
+-keep class kotlinx.serialization.** { *; }
+-dontwarn io.github.proify.lyricon.**
+
 # Route C: local-only private write implementation, looked up by fixed class name via reflection
 -keep class com.minoppol.music.data.lxmusic.LxPrivateAccountExtension { *; }

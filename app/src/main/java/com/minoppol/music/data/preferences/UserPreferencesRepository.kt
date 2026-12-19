@@ -235,6 +235,7 @@ constructor(
         val ONLINE_LYRICS_PLATFORM = stringPreferencesKey("online_lyrics_platform")
         val EXTERNAL_ARTIST_IMAGES_ENABLED = booleanPreferencesKey("external_artist_images_enabled")
         val NOTIFICATION_LYRICS_ENABLED = booleanPreferencesKey("notification_lyrics_enabled")
+        val LYRICON_LYRICS_ENABLED = booleanPreferencesKey("lyricon_lyrics_enabled")
         val MINI_PLAYER_LYRICS_ENABLED = booleanPreferencesKey("mini_player_lyrics_enabled")
         val IN_PLAYER_LYRICS_ENABLED = booleanPreferencesKey("in_player_lyrics_enabled")
         val IN_PLAYER_LYRICS_FONT_SIZE = intPreferencesKey("in_player_lyrics_font_size")
@@ -809,6 +810,17 @@ constructor(
     suspend fun setNotificationLyricsEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.NOTIFICATION_LYRICS_ENABLED] = enabled
+        }
+    }
+
+    val lyriconLyricsEnabledFlow: Flow<Boolean> =
+            dataStore.data.map { preferences ->
+                preferences[PreferencesKeys.LYRICON_LYRICS_ENABLED] ?: true
+            }.distinctUntilChanged()
+
+    suspend fun setLyriconLyricsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LYRICON_LYRICS_ENABLED] = enabled
         }
     }
 

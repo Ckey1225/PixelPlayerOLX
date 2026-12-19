@@ -1,0 +1,126 @@
+name: Lyricon Cloud Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/lyricon
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "assets/**"
+      - "fastlane/**"
+      - "metadata/**"
+      - "LICENSE"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: lyricon-cloud-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Lyricon-enabled APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Compute build version
+        id: version
+        run: |
+          BASE_VERSION="$(grep '^APP_VERSION_NAME=' gradle.properties | cut -d= -f2 | tr -d '\r')"
+          BASE_CODE="$(grep '^APP_VERSION_CODE=' gradle.properties | cut -d= -f2 | tr -d '\r')"
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          NAME="${BASE_VERSION}-lyricon.${SHORT_SHA}"
+          CODE="$(( BASE_CODE * 100000 + ${{ github.run_number }} ))"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "short-sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6.2.0
+        with:
+          # Feature branches default to read-only caching; allow writing so
+          # dependency/build caches persist across cloud builds on feat/lyricon.
+          cache-read-only: false
+          cache-cleanup: always
+          # Required to persist the Gradle configuration cache between runs.
+          cache-encryption-key: UGl4ZWxQbGF5ZXJMeXJpYw==
+
+      # Forks do not receive the upstream CI_KEYSTORE_* secrets, so fall back to
+      # a throwaway keystore. Uninstall the official release before installing
+      # this build if the signature differs.
+      - name: Set up CI keystore
+        env:
+          CI_KEYSTORE_B64: ${{ secrets.CI_KEYSTORE_B64 }}
+          CI_KEYSTORE_PASSWORD: ${{ secrets.CI_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$CI_KEYSTORE_B64" ] && [ -n "$CI_KEYSTORE_PASSWORD" ]; then
+            KEYSTORE_PASSWORD="$CI_KEYSTORE_PASSWORD"
+            printf '%s' "$CI_KEYSTORE_B64" | base64 -d > pixelplayerolx-ci.jks
+          else
+            KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
+            keytool -genkey -v -keystore pixelplayerolx-ci.jks -alias pixelplayerolx-ci-key -keyalg RSA -keysize 4096 -validity 10000 \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" \
+              -dname "CN=PixelPlayerOLX CI Throwaway, OU=Dev, O=PixelPlayerOLX, L=World, S=World, C=US"
+          fi
+          {
+            echo "storeFile=pixelplayerolx-ci.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=pixelplayerolx-ci-key"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > keystore.properties
+
+      - name: Build Lyricon release APKs
+        run: >
+          ./gradlew :app:assembleRelease
+          --build-cache
+          -Ppixelplayer.enableAbiSplits=true
+          -PAPP_VERSION_NAME=${{ steps.version.outputs.name }}
+          -PAPP_VERSION_CODE=${{ steps.version.outputs.code }}
+
+      - name: Verify and rename split APKs
+        run: |
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          mkdir -p release-apks
+          for abi in arm64-v8a armeabi-v7a; do
+            apk="app/build/outputs/apk/release/app-$abi-release.apk"
+            "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" dump badging "$apk" >/dev/null
+            "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --verbose "$apk"
+            cp "$apk" "release-apks/PixelPlayerOLX-${{ steps.version.outputs.name }}-$abi.apk"
+          done
+          ls -lh release-apks
+
+      - name: Upload APK artifacts
+        id: upload
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: PixelPlayerOLX-lyricon-${{ steps.version.outputs.short-sha }}
+          path: release-apks/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Create GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="lyricon-${{ steps.version.outputs.short-sha }}-${{ github.run_number }}"
+          gh release create "$TAG" \
+            --prerelease \
+            --generate-notes \
+            --title "PixelPlayerOLX ${{ steps.version.outputs.name }} (Lyricon)" \
+            release-apks/*.apk
+          echo "Release: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "Artifact: ${{ steps.upload.outputs.artifact-url }}" >> "$GITHUB_STEP_SUMMARY"

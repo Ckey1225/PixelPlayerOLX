@@ -74,6 +74,8 @@
     <string name="setcat_external_artist_images_subtitle">Allow missing artist images to be fetched from Deezer and cached locally.</string>
     <string name="setcat_notification_lyrics_title">Notification lyrics</string>
     <string name="setcat_notification_lyrics_subtitle">Show the current synced lyric line on the system media notification when synced lyrics are available.</string>
+    <string name="setcat_lyricon_lyrics_title" tools:ignore="MissingTranslation">Lyricon status bar lyrics</string>
+    <string name="setcat_lyricon_lyrics_subtitle" tools:ignore="MissingTranslation">Send the current song, synced lyrics, translation and playback progress to Lyricon (词幕) for status bar and lock screen lyrics.</string>
     <string name="setcat_mini_player_lyrics_title">Mini player lyrics</string>
     <string name="setcat_mini_player_lyrics_subtitle">Show the current synced lyric line after the artist name on the mini player.</string>
     <string name="setcat_in_player_lyrics_title">In-player lyrics</string>

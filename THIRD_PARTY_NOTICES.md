@@ -49,6 +49,14 @@ The Jellyfin FFmpeg decoder bundled in the APK is GPL-3.0, consistent with the P
 | `wang.harlon.quickjs:wrapper-android:2.4.0` | Sandboxed JavaScript engine that runs lx-music-compatible source scripts | QuickJS is MIT; wrapper license — verify current POM |
 | `app/src/main/assets/lxmusic/` | lx-music-mobile-compatible source-script bridge (`user-api-preload.js`) and bundled sources | Implemented with reference to `https://github.com/lyswhut/lx-music-mobile` (Apache-2.0) |
 
+## Lyricon (词幕) Integration
+
+| Component | Purpose | License/source |
+| --- | --- | --- |
+| `io.github.proify.lyricon:provider:0.1.70` | Lyricon (词幕) status-bar / lock-screen lyrics provider protocol used by the built-in provider bridge | Apache-2.0; upstream `https://github.com/Proify-Dev/Lyricon` |
+
+The Lyricon provider is an optional feature that can be turned off in Settings > Playback > Lyrics settings. No Lyricon code is modified or redistributed beyond the published Maven artifact.
+
 Run a dependency/license review again whenever `gradle/libs.versions.toml` changes.
 
 The current review notes are tracked in `docs/DEPENDENCY_LICENSES.md`.

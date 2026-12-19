@@ -737,6 +737,18 @@ object SettingsRegistry {
                 onToggle = { viewModel, checked -> viewModel.setNotificationLyricsEnabled(checked) }
             ),
             SettingSpec(
+                id = "lyrics_lyricon",
+                itemKey = "item_lyrics_lyricon",
+                titleRes = R.string.setcat_lyricon_lyrics_title,
+                subtitleRes = R.string.setcat_lyricon_lyrics_subtitle,
+                category = SettingsCategory.PLAYBACK,
+                subscreenRoute = Screen.LyricsSettings.createRoute(),
+                type = SettingType.SWITCH,
+                keywordsStatic = listOf("lyricon", "status bar", "词幕", "状态栏"),
+                getValue = { it.lyriconLyricsEnabled },
+                onToggle = { viewModel, checked -> viewModel.setLyriconLyricsEnabled(checked) }
+            ),
+            SettingSpec(
                 id = "lyrics_mini_player",
                 itemKey = "item_lyrics_mini_player",
                 titleRes = R.string.setcat_mini_player_lyrics_title,

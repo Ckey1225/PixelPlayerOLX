@@ -48,6 +48,8 @@ import com.minoppol.music.MainActivity
 import com.minoppol.music.R
 import com.minoppol.music.data.navidrome.NavidromeSongUri
 import com.minoppol.music.data.diagnostics.AdvancedPerformanceDiagnostics
+import com.minoppol.music.data.lyricon.LyriconBridge
+import com.minoppol.music.data.lyricon.LyriconConverter
 import com.minoppol.music.data.model.PlayerInfo
 import com.minoppol.music.data.model.PlaybackQueueItemSnapshot
 import com.minoppol.music.data.model.PlaybackQueueSnapshot
@@ -243,6 +245,9 @@ class MusicService : MediaSessionService() {
     private val notificationLikeBusyIds = mutableSetOf<String>()
 
     private var notificationLyricsEnabled = false
+    private var lyriconEnabled = false
+    private var lyriconSongKey: String? = null
+    private val lyriconBridge by lazy { LyriconBridge(applicationContext) }
     private var notificationLyricsProvider: LocalOnlyMediaNotificationProvider? = null
     private var notificationLyricsData: NotificationLyricsData? = null
     private var notificationLyricsLoadJob: Job? = null
@@ -848,6 +853,19 @@ class MusicService : MediaSessionService() {
             }
         }
         serviceScope.launch {
+            userPreferencesRepository.lyriconLyricsEnabledFlow.collect { enabled ->
+                lyriconEnabled = enabled
+                lyriconSongKey = null
+                lyriconBridge.setEnabled(enabled)
+                if (enabled) {
+                    updateNotificationLyrics(force = true)
+                    syncLyriconState()
+                } else {
+                    lyriconBridge.clear()
+                }
+            }
+        }
+        serviceScope.launch {
             while (true) {
                 delay(NOTIFICATION_LYRICS_TICK_MS)
                 updateNotificationLyrics()
@@ -1028,6 +1046,7 @@ class MusicService : MediaSessionService() {
         val session = mediaSession ?: return
         val player = session.player
         val mediaId = player.currentMediaItem?.mediaId
+        val lyricsRequested = notificationLyricsEnabled || lyriconEnabled
 
         val data = notificationLyricsData
         if (mediaId != null && mediaId != data?.mediaId && notificationLyricsInFlightId != mediaId) {
@@ -1035,8 +1054,10 @@ class MusicService : MediaSessionService() {
             loadNotificationLyrics(mediaId)
         }
 
+        syncLyriconState()
+
         if (!force &&
-            notificationLyricsEnabled &&
+            lyricsRequested &&
             mediaId != null &&
             notificationLyricsData != null &&
             notificationLyricsData!!.mediaId == mediaId &&
@@ -1151,6 +1172,76 @@ class MusicService : MediaSessionService() {
             }
         }
         return result
+    }
+
+    private fun syncLyriconState() {
+        if (!lyriconEnabled) return
+        val session = mediaSession ?: return
+        val player = session.player
+        val mediaItem = player.currentMediaItem
+        if (mediaItem == null) {
+            lyriconSongKey = null
+            lyriconBridge.clear()
+            return
+        }
+
+        val mediaId = mediaItem.mediaId
+        val metadata = mediaItem.mediaMetadata
+        val title = metadata.title?.toString()?.trim().orEmpty()
+        val artist = metadata.artist?.toString()?.trim().orEmpty()
+        val durationMs = resolveLyriconDurationMs(player, mediaItem)
+        val data = notificationLyricsData
+        val lines = data?.lines?.takeIf { data.mediaId == mediaId && it.isNotEmpty() }
+
+        val songKey = buildString {
+            append(mediaId).append('\u0001')
+                .append(title).append('\u0001')
+                .append(artist).append('\u0001')
+                .append(durationMs).append('\u0001')
+                .append(lines?.size ?: 0).append('\u0001')
+                .append(lines?.hashCode() ?: 0)
+        }
+        if (songKey != lyriconSongKey) {
+            lyriconSongKey = songKey
+            if (lines != null) {
+                lyriconBridge.setSong(
+                    LyriconConverter.toSong(
+                        id = mediaId,
+                        title = title.ifBlank { "Unknown" },
+                        artist = artist,
+                        durationMs = durationMs,
+                        lines = lines,
+                    )
+                )
+            } else if (title.isNotBlank()) {
+                lyriconBridge.setSong(
+                    LyriconConverter.toBasicSong(
+                        id = mediaId,
+                        title = title,
+                        artist = artist,
+                        durationMs = durationMs,
+                    )
+                )
+            } else {
+                lyriconBridge.clear()
+            }
+        }
+
+        val speed = player.playbackParameters.speed.takeIf { it > 0f } ?: 1f
+        lyriconBridge.setPlayback(
+            isPlaying = player.isPlaying,
+            positionMs = player.currentPosition.coerceAtLeast(0L),
+            playbackSpeed = speed,
+        )
+    }
+
+    private fun resolveLyriconDurationMs(player: Player, mediaItem: MediaItem): Long {
+        val duration = player.duration
+        if (duration != C.TIME_UNSET && duration > 0L) return duration
+        return mediaItem.mediaMetadata.extras
+            ?.getLong(MediaItemBuilder.EXTERNAL_EXTRA_DURATION, 0L)
+            ?.coerceAtLeast(0L)
+            ?: 0L
     }
 
     @android.annotation.SuppressLint("MissingPermission")
@@ -1395,6 +1486,7 @@ class MusicService : MediaSessionService() {
             release()
             mediaSession = null
         }
+        lyriconBridge.release()
         equalizerManager.release()
         externalAudioEffectSession.close()
         engine.release()
@@ -1518,6 +1610,7 @@ class MusicService : MediaSessionService() {
             }
             requestWidgetFullUpdate(force = true)
             mediaSession?.let { refreshMediaSessionUi(it) }
+            syncLyriconState()
             schedulePlaybackSnapshotPersist()
         }
 
@@ -1568,6 +1661,7 @@ class MusicService : MediaSessionService() {
                 syncLocalListeningStatsFromPlayer(mediaSession?.player ?: engine.masterPlayer)
             }
             mediaSession?.let { refreshMediaSessionUi(it) }
+            syncLyriconState()
             schedulePlaybackSnapshotPersist(immediate = playbackState == Player.STATE_IDLE)
 
             if (playbackState == Player.STATE_IDLE) {
@@ -1628,6 +1722,11 @@ class MusicService : MediaSessionService() {
                     replayGainProcessor.apply(currentItem)
                 }
             }
+            if (reason == Player.DISCONTINUITY_REASON_SEEK ||
+                reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION
+            ) {
+                syncLyriconState()
+            }
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -1672,6 +1771,8 @@ class MusicService : MediaSessionService() {
             notificationLyricsProbeAtMs = 0L
             notificationLyricsProbeJob?.cancel()
             notificationLyricsProbeJob = null
+            lyriconSongKey = null
+            syncLyriconState()
             mediaSession?.let { refreshMediaSessionUi(it) }
             schedulePlaybackSnapshotPersist()
             refreshCurrentSongForLike()
@@ -1682,6 +1783,7 @@ class MusicService : MediaSessionService() {
             mediaSession?.let { refreshMediaSessionUiWithFollowUp(it) }
             val activePlayer = mediaSession?.player ?: engine.masterPlayer
             replayGainProcessor.onMediaMetadataChanged(activePlayer.currentMediaItem)
+            syncLyriconState()
         }
 
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {

@@ -60,6 +60,7 @@ httpclient = "4.5.14"
 orgJson = "20260522"
 snakeYaml = "2.4"
 quickjsWrapper = "2.4.0"
+lyriconProvider = "0.1.70"
 
 # DI
 dagger = "2.60.1"
@@ -185,6 +186,7 @@ org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 snakeyaml = { group = "org.yaml", name = "snakeyaml", version.ref = "snakeYaml" }
 quickjs-wrapper-android = { group = "wang.harlon.quickjs", name = "wrapper-android", version.ref = "quickjsWrapper" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
+lyricon-provider = { group = "io.github.proify.lyricon", name = "provider", version.ref = "lyriconProvider" }
 
 
 

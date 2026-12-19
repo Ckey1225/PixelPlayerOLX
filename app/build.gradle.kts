@@ -260,6 +260,8 @@ dependencies {
     implementation(libs.gson)
     implementation(libs.quickjs.wrapper.android)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.lyricon.provider)
     implementation(libs.snakeyaml)
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.ktor.server.core)

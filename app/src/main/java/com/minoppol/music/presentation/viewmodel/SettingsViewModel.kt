@@ -109,6 +109,7 @@ data class SettingsUiState(
     val onlineLyricsPlatform: String = "platform",
     val externalArtistImagesEnabled: Boolean = false,
     val notificationLyricsEnabled: Boolean = true,
+    val lyriconLyricsEnabled: Boolean = true,
     val miniPlayerLyricsEnabled: Boolean = true,
     val inPlayerLyricsEnabled: Boolean = false,
     val inPlayerLyricsFontSize: Int = 16,
@@ -560,6 +561,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             userPreferencesRepository.notificationLyricsEnabledFlow.collect { enabled ->
                 _uiState.update { it.copy(notificationLyricsEnabled = enabled) }
+            }
+        }
+
+        viewModelScope.launch {
+            userPreferencesRepository.lyriconLyricsEnabledFlow.collect { enabled ->
+                _uiState.update { it.copy(lyriconLyricsEnabled = enabled) }
             }
         }
 
@@ -1061,6 +1068,12 @@ class SettingsViewModel @Inject constructor(
     fun setNotificationLyricsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setNotificationLyricsEnabled(enabled)
+        }
+    }
+
+    fun setLyriconLyricsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setLyriconLyricsEnabled(enabled)
         }
     }
 

@@ -6,11 +6,14 @@
   <img src="assets/icon.png" alt="PixelPlayerOLX logo" width="160"/>
 </p>
 
-<h1 align="center">PixelPlayerOLX</h1>
+<h1 align="center">PixelPlayerOLX Lyricon</h1>
 
 <p align="center">
-  <a href="https://github.com/MiNoMinoaa/PixelPlayerOLX/releases/latest">
-    <img src="https://img.shields.io/github/v/release/MiNoMinoaa/PixelPlayerOLX?include_prereleases&logo=github&style=for-the-badge&label=Latest%20Release" alt="Latest release">
+  <a href="https://github.com/Ckey1225/PixelPlayerOLX/releases">
+    <img src="https://img.shields.io/badge/Fork-AI%20Modified-orange?style=for-the-badge" alt="AI-Modified Fork">
+  </a>
+  <a href="https://github.com/Ckey1225/PixelPlayerOLX/releases">
+    <img src="https://img.shields.io/github/v/release/Ckey1225/PixelPlayerOLX?include_prereleases&logo=github&style=for-the-badge&label=Latest%20Release" alt="Latest release">
   </a>
   <img src="https://img.shields.io/badge/Android-11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 11+">
   <img src="https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge" alt="GPLv3 license">
@@ -19,12 +22,23 @@
 <p align="center">
   An Android music player forked from <a href="https://github.com/PixelPlayerHQ/PixelPlayerOSS">PixelPlayerOSS</a>,
   adding <a href="https://github.com/lyswhut/lx-music-mobile">lx-music-mobile</a>-compatible online music sources (自定义音源) plus playlist-interoperable import/export and other features.
+  This repository is an <strong>AI-modified fork</strong> of <a href="https://github.com/MiNoMinoaa/PixelPlayerOLX">MiNoMinoaa/PixelPlayerOLX</a>.
 </p>
+
+> ## ⚠️ AI-Modified Fork / Unofficial / Breaking Changes
+>
+> This fork is maintained by [Ckey1225](https://github.com/Ckey1225) and is based on upstream [MiNoMinoaa/PixelPlayerOLX](https://github.com/MiNoMinoaa/PixelPlayerOLX).
+>
+> - **AI-modified**: The code, build scripts, and documentation in this branch have been heavily modified/rewritten with AI assistance. Bugs, behavior changes, and incompatibilities with upstream are possible.
+> - **Destructive / breaking changes**: The maintainer has made breaking changes, including but not limited to removing or rewriting upstream official release/website links, replacing the build/release pipeline, changing default behavior, and rewriting this documentation. **Compatibility with upstream and lossless migration of data/configuration are NOT guaranteed.**
+> - **Installation risk**: APKs from this fork are typically signed with an ephemeral CI key, which differs from the official release. **Uninstall the official app and back up your data first**; otherwise installation may fail or data may be lost.
+> - **Unofficial**: This project is **not** an official version of PixelPlayerOLX, PixelPlayerOSS, lx-music-mobile, or any music platform, and it is not endorsed by their original authors. Use at your own risk.
+> - **Known changes**: Built-in **Lyricon (词幕) status bar lyrics** support with a settings toggle; upstream dependency versions kept with only the Lyricon provider added; a GitHub Actions cloud build workflow; rewritten title/README marking the AI modifications and breaking changes.
 
 > **Note:** PixelPlayerOLX is an independent fork. It is **not** an official version of PixelPlayerOSS, lx-music-mobile, or any music platform, and it is not endorsed by their original authors.
 
 <p align="center">This software implements lx source import and playback online features solely for personal use. Platform online features only take effect after a source script is imported and enabled. This software does not host, store, or own any copyrighted audio content.</p>
-<p align="center">Website: <a href="https://minominoaa.github.io/PixelPlayerOLX">https://minominoaa.github.io/PixelPlayerOLX</a></p>
+<p align="center">Upstream website (no longer applicable to this fork): <a href="https://minominoaa.github.io/PixelPlayerOLX">https://minominoaa.github.io/PixelPlayerOLX</a> | This fork: <a href="https://github.com/Ckey1225/PixelPlayerOLX">https://github.com/Ckey1225/PixelPlayerOLX</a></p>
 
 ## Screenshots
 
@@ -37,7 +51,9 @@
 
 ## Introduction
 
-PixelPlayerOLX is a fork of [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayerOSS). It keeps the upstream project's local-playback, self-hostable foundation and adds an online music source (自定义音源 / "LX Music") system whose design references [lx-music-mobile](https://github.com/lyswhut/lx-music-mobile).
+PixelPlayerOLX is a fork of [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayerOSS); its upstream is [MiNoMinoaa/PixelPlayerOLX](https://github.com/MiNoMinoaa/PixelPlayerOLX). It keeps the upstream project's local-playback, self-hostable foundation and adds an online music source (自定义音源 / "LX Music") system whose design references [lx-music-mobile](https://github.com/lyswhut/lx-music-mobile).
+
+> **About this AI-modified fork**: This repository is not a plain mirror of upstream. It has been modified with AI assistance and contains breaking changes by the maintainer, such as removing upstream official release/website entry points, rewriting documentation, and adding Lyricon (词幕) status bar lyrics plus cloud CI builds. Some upstream behavior, configuration, or release methods may be removed, replaced, or incompatible. Back up before upgrading and be prepared that downgrading may not be possible.
 
 Local playback, self-hosted libraries, and offline use work by default. The online source features are optional and are only active after you import and enable a source script (or sign in to a supported platform).
 
@@ -82,6 +98,16 @@ The offline/self-hosted experience remains the core of the app.
 | Downloads | Download online tracks with quality selection, plus a cache/offline path for source songs |
 | Accounts | Public data display after basic web-based login for supported platforms |
 
+### Added / Broken by This AI-Modified Fork
+
+| Area | Notes |
+| --- | --- |
+| AI modifications | Code, build scripts, and docs were modified/rewritten with AI assistance; correctness and upstream compatibility are not guaranteed |
+| Lyricon support | Built-in Lyricon (词幕) provider for status bar / lock screen lyrics with syllable highlighting, translation, and romanization; toggleable in lyrics settings |
+| Dependencies | Upstream dependency versions kept; only the Lyricon Provider (`io.github.proify.lyricon:provider:0.1.70`) was added |
+| Cloud builds | Added GitHub Actions workflow `.github/workflows/lyricon-build.yml` to build and publish release APKs in the cloud |
+| Breaking changes | Rewritten title/docs, removed upstream official release/website links, ephemeral CI signing, possible default-behavior/config incompatibilities; back up and uninstall the official app before installing |
+
 ## LX Music Sources (自定义音源)
 
 The "LX Music" tab lets you search and play music from online platforms through **source scripts**. A source script is a plain JavaScript file that implements the lx-music-mobile source API (`lx_setup`).
@@ -109,20 +135,25 @@ LRCLIB and Deezer are partially enabled by default and can be toggled later from
 
 ## Download
 
-Releases are published on GitHub:
+> **Warning:** This is an AI-modified fork with breaking changes. Release APKs are built by cloud CI with an ephemeral signing key that differs from the upstream official release. Uninstall the official app and back up your data first.
+
+Releases are published on this fork's GitHub:
 
 ```text
-https://github.com/MiNoMinoaa/PixelPlayerOLX/releases
+https://github.com/Ckey1225/PixelPlayerOLX/releases
 ```
+
+Build artifacts can also be downloaded from the `Lyricon Cloud Build` workflow under GitHub Actions.
 
 To install a release, download the APK for your device and install it: `arm64-v8a` fits most modern devices, and `armeabi-v7a` is for older 32-bit ones.
 
 ## Upstream Projects & Attribution
 
-PixelPlayerOLX is a fork of [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayerOSS). Some online-source features are implemented with reference to [lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) and the various source scripts, with the multi-platform design inspired by [lx-lxwalnut-music-mobile](https://github.com/WalnutBai/lx-lxwalnut-music-mobile). The relevant licenses and copyrights are retained.
+PixelPlayerOLX is a fork of [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayerOSS); its upstream is [MiNoMinoaa/PixelPlayerOLX](https://github.com/MiNoMinoaa/PixelPlayerOLX). Some online-source features are implemented with reference to [lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) and the various source scripts, with the multi-platform design inspired by [lx-lxwalnut-music-mobile](https://github.com/WalnutBai/lx-lxwalnut-music-mobile). The relevant licenses and copyrights are retained.
 
 | Project | Repository | License | Copyright / attribution |
 | --- | --- | --- | --- |
+| PixelPlayerOLX (upstream) | https://github.com/MiNoMinoaa/PixelPlayerOLX | GPL-3.0 | Copyright © 2026 MiNoMinoaa |
 | PixelPlayerOSS | https://github.com/PixelPlayerHQ/PixelPlayerOSS | GPL-3.0 | Copyright © 2026 Duhan (lostf1sh) |
 | Pixel Player (upstream of PixelPlayerOSS) | https://github.com/PixelPlayerHQ/PixelPlayer | Proprietary (formerly MIT) | Copyright © Theo Vilardo (theovilardo); logo designed by **Aureal** |
 | lx-music-mobile | https://github.com/lyswhut/lx-music-mobile | Apache-2.0 | Copyright © lyswhut |
@@ -207,5 +238,6 @@ PixelPlayerOLX is a fork of PixelPlayerOSS (GPL-3.0, Copyright © 2026 Duhan (lo
 Distributed APKs include third-party components under their own licenses. In particular, the optional FFmpeg decoder dependency `org.jellyfin.media3:media3-ffmpeg-decoder` is GPL-3.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 <p align="center">
-  Maintained by <a href="https://github.com/MiNoMinoaa">MiNoMinoaa</a>
+  This AI-modified fork is maintained by <a href="https://github.com/Ckey1225">Ckey1225</a> (modified with AI assistance; contains breaking changes)<br/>
+  Upstream is maintained by <a href="https://github.com/MiNoMinoaa">MiNoMinoaa</a>
 </p>

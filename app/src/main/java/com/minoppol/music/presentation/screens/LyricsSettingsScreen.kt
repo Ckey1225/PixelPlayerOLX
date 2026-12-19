@@ -337,6 +337,14 @@ fun LyricsSettingsScreen(
                     )
 
                     SwitchSettingItem(
+                        title = stringResource(R.string.setcat_lyricon_lyrics_title),
+                        subtitle = stringResource(R.string.setcat_lyricon_lyrics_subtitle),
+                        checked = uiState.lyriconLyricsEnabled,
+                        onCheckedChange = settingsViewModel::setLyriconLyricsEnabled,
+                        modifier = Modifier.settingHighlight("item_lyrics_lyricon", highlightKey)
+                    )
+
+                    SwitchSettingItem(
                         title = stringResource(R.string.setcat_mini_player_lyrics_title),
                         subtitle = stringResource(R.string.setcat_mini_player_lyrics_subtitle),
                         checked = uiState.miniPlayerLyricsEnabled,
